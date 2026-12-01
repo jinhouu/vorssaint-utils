@@ -109,7 +109,7 @@ enum UpdateIntroFlowTests {
             DispatchQueue.main.drain()
             suite.expect(DispatchQueue.main.jobs.isEmpty, "intro transitions settle without a loop")
         }
-        for version in ["3.4.4", "3.4.5"] {
+        for version in ["3.4.5", "3.4.6"] {
             for previous in [nil, "3.3.2", "3.4.0-beta.1"] as [String?] {
                 let host = reset(version)
                 UserDefaults.standard.set(previous, forKey: DefaultsKey.updateHighlightsSeenVersion)
@@ -127,8 +127,8 @@ enum UpdateIntroFlowTests {
                 }
             }
         }
-        for marker in [nil, "3.4.3-support"] as [String?] {
-            let updated = reset("3.4.4")
+        for marker in [nil, "3.4.3-support", "3.4.4-support"] as [String?] {
+            let updated = reset("3.4.5")
             UserDefaults.standard.set(UpdateHighlightsInfo.releaseVersion, forKey: DefaultsKey.updateHighlightsSeenVersion)
             UserDefaults.standard.set(marker, forKey: DefaultsKey.supportUpdateIntroVersion)
             updated.presentUpdateIntros()
@@ -140,7 +140,7 @@ enum UpdateIntroFlowTests {
         beta.markOnboardingComplete()
         suite.expect(UserDefaults.standard.string(forKey: DefaultsKey.supportUpdateIntroVersion) == nil,
                      "beta onboarding cannot consume the future stable support screen")
-        AppInfo.version = "3.4.4"
+        AppInfo.version = "3.4.5"
         let upgraded = Host()
         upgraded.presentUpdateIntros()
         close(upgraded.updateHighlightsWindow, in: upgraded)
@@ -159,7 +159,7 @@ enum UpdateIntroFlowTests {
                              "manual review never consumes automatic launch markers")
             }
         }
-        for version in ["3.4.4", "3.4.5"] {
+        for version in ["3.4.5", "3.4.6"] {
             let clean = reset(version)
             clean.markOnboardingComplete()
             AppInfo.version = "3.4.20"
@@ -249,25 +249,25 @@ enum UpdateIntroFlowTests {
             host.presentUpdateIntros()
         }
 
-        let stable = reset("3.4.4")
+        let stable = reset("3.4.5")
         UserDefaults.standard.set(UpdateHighlightsInfo.releaseVersion, forKey: DefaultsKey.updateHighlightsSeenVersion)
-        UserDefaults.standard.set("3.4.3-support", forKey: DefaultsKey.supportUpdateIntroVersion)
-        launch(stable, previous: "3.4.3")
-        suite.expect(stable.shown == ["whatsNew 3.4.3"], "an update opens What's New before every other intro")
+        UserDefaults.standard.set("3.4.4-support", forKey: DefaultsKey.supportUpdateIntroVersion)
+        launch(stable, previous: "3.4.4")
+        suite.expect(stable.shown == ["whatsNew 3.4.4"], "an update opens What's New before every other intro")
         close(stable.whatsNewWindow, stable)
-        suite.expect(stable.shown == ["whatsNew 3.4.3", "finished"] && stable.supportIntroWindow == nil,
+        suite.expect(stable.shown == ["whatsNew 3.4.4", "finished"] && stable.supportIntroWindow == nil,
                      "closing What's New on a stable update does not open support")
         suite.expect(UserDefaults.standard.string(forKey: pendingKey) == nil
-                        && UserDefaults.standard.string(forKey: DefaultsKey.whatsNewSeenVersion) == "3.4.4",
+                        && UserDefaults.standard.string(forKey: DefaultsKey.whatsNewSeenVersion) == "3.4.5",
                      "closing What's New consumes the update")
         suite.expect(UserDefaults.standard.string(forKey: DefaultsKey.whatsNewKnownFeatures)
                         == WhatsNewInfo.knownFeaturesValue,
                      "closing What's New records the features this version has")
         let relaunch = Host()
-        launch(relaunch, previous: "3.4.4")
+        launch(relaunch, previous: "3.4.5")
         suite.expect(relaunch.shown == ["finished"], "What's New never repeats for the same update")
 
-        let olderUpgrade = reset("3.4.4")
+        let olderUpgrade = reset("3.4.5")
         launch(olderUpgrade, previous: "3.3.2")
         close(olderUpgrade.whatsNewWindow, olderUpgrade)
         suite.expect(olderUpgrade.shown == ["whatsNew 3.3.2", "tour"],
@@ -325,14 +325,14 @@ enum UpdateIntroFlowTests {
         suite.expect(UserDefaults.standard.string(forKey: pendingKey) == nil,
                      "the Developer build never queues What's New on its own")
 
-        let nothingForYou = reset("3.4.4")
+        let nothingForYou = reset("3.4.5")
         UserDefaults.standard.set(UpdateHighlightsInfo.releaseVersion, forKey: DefaultsKey.updateHighlightsSeenVersion)
         nothingForYou.whatsNewHasContent = false
         launch(nothingForYou, previous: "3.4.0")
         suite.expect(nothingForYou.shown == ["finished"] && UserDefaults.standard.string(forKey: pendingKey) == nil,
                      "an update with nothing for this Mac skips What's New and consumes it")
 
-        let optedOut = reset("3.4.4")
+        let optedOut = reset("3.4.5")
         UserDefaults.standard.set(UpdateHighlightsInfo.releaseVersion, forKey: DefaultsKey.updateHighlightsSeenVersion)
         UserDefaults.standard.set(false, forKey: DefaultsKey.releaseNotesOnUpdate)
         launch(optedOut, previous: "3.4.0")
